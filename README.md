@@ -22,7 +22,7 @@ Documentação de trabalho do portfólio de projetos: arquitetura, organização
 
 ## Visão geral
 
-A aplicação apresenta uma galeria de cases, páginas individuais de projeto e uma página sobre. Os dados dos projetos ficam no próprio código; a rota de cada case é montada a partir dessa coleção.
+A aplicação apresenta uma galeria de cases, páginas individuais de projeto, uma página sobre e a Galerie. Os dados dos projetos ficam no próprio código; a rota de cada case é montada a partir dessa coleção.
 
 | Tecnologia | Papel no projeto |
 | --- | --- |
@@ -65,12 +65,13 @@ pnpm exec tsc --noEmit
 ```text
 app/                         Rotas, layout raiz e estilos globais
   about/page.tsx             Entrada da página About
+  galerie/page.tsx           Entrada da página Galerie
   work/[projectId]/page.tsx  Entrada de cada case
 components/
   case-gallery/              Galeria, cards e mídia
   header/                    Cabeçalho, menu e relógio
   page-transition/           Transições entre páginas e projetos
-  pages/                     Composição das páginas Cases e About
+  pages/                     Composição das páginas Cases, About e Galerie
   preloader/                 Experiência de carregamento inicial
   project/                   Hero, seções e próximo case
   theme/                     Tema baseado no horário
@@ -90,9 +91,10 @@ O alias `@/` aponta para a raiz da aplicação, conforme [tsconfig.json](tsconfi
 | --- | --- | --- |
 | `/` | [app/page.tsx](app/page.tsx) | Renderiza `CasesPage` e a galeria. |
 | `/about` | [app/about/page.tsx](app/about/page.tsx) | Renderiza `AboutPage` e define seus metadados. |
+| `/galerie` | [app/galerie/page.tsx](app/galerie/page.tsx) | Renderiza `GaleriePage` com as capas estáticas dos cases. |
 | `/work/[projectId]` | [app/work/[projectId]/page.tsx](app/work/%5BprojectId%5D/page.tsx) | Busca o projeto pelo ID e monta seu conteúdo. |
 
-O [layout raiz](app/layout.tsx) carrega a fonte local, os estilos e os metadados gerais. Ele compõe `ThemeProvider`, `Preloader`, `TransitionProvider` e `MenuProvider` em torno das páginas; `Grain` também é renderizado dentro do tema. O menu recebe prévias das páginas Cases e About.
+O [layout raiz](app/layout.tsx) carrega a fonte local, os estilos e os metadados gerais. Ele compõe `ThemeProvider`, `Preloader`, `TransitionProvider` e `MenuProvider` em torno das páginas; `Grain` também é renderizado dentro do tema. O menu recebe prévias das páginas Cases, About e Galerie: exibe as três no desktop e permite swipe no mobile.
 
 ### Dados dos cases
 
@@ -127,6 +129,14 @@ A rota usa `id` para encontrar o projeto, gera parâmetros estáticos a partir d
 - **Menu:** [MenuProvider.tsx](components/header/MenuProvider.tsx) coordena o menu e suas prévias; o cabeçalho fica em `components/header/`.
 - **Navegação animada:** `components/page-transition/` concentra o provider, os componentes e o hook de transição. Cards e links de próximo case participam desse fluxo; preserve os atributos e referências usados pela animação ao alterar sua marcação.
 - **Textura:** `components/grain/` renderiza a camada de granulação compartilhada.
+
+### Galerie
+
+`GaleriePage` deriva as imagens de `caseStudies`, preservando sua ordem e usando o poster quando o case tem vídeo. `CaseGallery` aceita `variant="galerie"`; o padrão `"cases"` mantém a Home infinita.
+
+A partir de 768 px, Galerie usa uma sequência horizontal finita com Lenis. Clicar em um card amplia a imagem dentro da faixa; clicar novamente ou pressionar Escape com foco na galeria recolhe. A expansão mantém uma única imagem aberta e respeita movimento reduzido. As imagens aparecem completas, sem o zoom dos cards da Home.
+
+Abaixo de 768 px, as imagens ocupam a largura útil em uma coluna com rolagem vertical nativa e sem ampliação por toque. Para incluir uma nova página no menu, atualize sua coleção de páginas e rotas no provider e passe a prévia pelo layout raiz.
 
 <div class="readme-image-frame readme-image-frame--experience" align="center">
   <p><strong>Experiência e detalhes visuais</strong></p>

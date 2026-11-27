@@ -22,6 +22,15 @@ export type CaseStudy = Readonly<{
 
 export type CaseGalleryProps = Readonly<{
   items: readonly CaseStudy[];
+  variant?: "cases" | "galerie";
+}>;
+
+export type GalerieCardProps = Readonly<{
+  caseStudy: CaseStudy;
+  expanded: boolean;
+  interactive: boolean;
+  preload?: boolean;
+  onToggle: () => void;
 }>;
 
 export type CaseCardProps = Readonly<{

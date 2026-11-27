@@ -5,6 +5,7 @@ import { Grain } from "@/components/grain";
 import { MenuProvider } from "@/components/header/MenuProvider";
 import { AboutPage } from "@/components/pages/AboutPage";
 import { CasesPage } from "@/components/pages/CasesPage";
+import { GaleriePage } from "@/components/pages/GaleriePage";
 import { TransitionProvider } from "@/components/page-transition";
 import { Preloader } from "@/components/preloader";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <MenuProvider
                 casesPreview={<CasesPage />}
                 aboutPreview={<AboutPage />}
+                galeriePreview={<GaleriePage />}
               >
                 {children}
               </MenuProvider>

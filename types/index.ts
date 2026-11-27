@@ -28,6 +28,7 @@ export type {
   CaseCardMediaProps,
   CaseCardProps,
   CaseGalleryProps,
+  GalerieCardProps,
   CaseStudy,
   CaseStudyImage,
 } from "./case-study";

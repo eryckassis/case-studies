@@ -9,7 +9,7 @@ export function HeaderMark() {
     >
       <span
         aria-hidden="true"
-        className="block aspect-345/117 w-full bg-current
+        className="block aspect-245/117 w-full bg-current
           [mask:url('/svg/faus-logo.svg')_center/contain_no-repeat]
           [-webkit-mask:url('/svg/faus-logo.svg')_center/contain_no-repeat]"
       />

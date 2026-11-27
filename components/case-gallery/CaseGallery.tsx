@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Lenis from "lenis";
 import {
   cancelFrame,
@@ -13,11 +13,31 @@ import {
 import type { CaseGalleryProps } from "@/types";
 
 import { CaseCard } from "./CaseCard";
+import { GalerieCard } from "./GalerieCard";
 
-export function CaseGallery({ items }: CaseGalleryProps) {
+const DESKTOP_QUERY = "(min-width: 768px)";
+
+function subscribeToDesktop(callback: () => void) {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function isDesktop() {
+  return window.matchMedia(DESKTOP_QUERY).matches;
+}
+
+function serverDesktop() {
+  return false;
+}
+
+export function CaseGallery({ items, variant = "cases" }: CaseGalleryProps) {
   const wrapperRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const sequenceRef = useRef<HTMLDivElement>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop, serverDesktop);
+  const galerie = variant === "galerie";
 
   const cardScaleTarget = useMotionValue(1);
   const cardScale = useSpring(cardScaleTarget, {
@@ -34,7 +54,7 @@ export function CaseGallery({ items }: CaseGalleryProps) {
     const content = contentRef.current;
     const sequence = sequenceRef.current;
 
-    if (!wrapper || !content || !sequence) {
+    if (!wrapper || !content || !sequence || (galerie && !desktop)) {
       return;
     }
 
@@ -43,6 +63,28 @@ export function CaseGallery({ items }: CaseGalleryProps) {
     const loopSequence: HTMLDivElement = sequence;
 
     function updateLoopSize(scroll?: Lenis) {
+      if (galerie) {
+        scroll?.resize();
+
+        const selected = loopSequence.querySelector<HTMLElement>(
+          '[data-galerie-expanded="true"]',
+        );
+
+        if (scroll && selected) {
+          const gutter = Number.parseFloat(window.getComputedStyle(scrollContent).paddingLeft);
+          const left = selected.offsetLeft - gutter;
+          const right = selected.offsetLeft + selected.offsetWidth + gutter;
+          const target = left < scroll.scroll
+            ? left
+            : Math.max(scroll.scroll, right - scrollWrapper.clientWidth);
+
+          scroll.scrollTo(Math.max(0, Math.min(scroll.limit, target)), {
+            immediate: !!shouldReduceMotion,
+          });
+        }
+        return;
+      }
+
       const styles = window.getComputedStyle(scrollWrapper);
 
       const horizontalPadding =
@@ -64,7 +106,7 @@ export function CaseGallery({ items }: CaseGalleryProps) {
       content: scrollContent,
       orientation: "horizontal",
       gestureOrientation: "both",
-      infinite: true,
+      infinite: !galerie,
       smoothWheel: true,
       syncTouch: true,
 
@@ -78,7 +120,7 @@ export function CaseGallery({ items }: CaseGalleryProps) {
     });
 
     function updateCardScale(scroll: Lenis) {
-      if (shouldReduceMotion) {
+      if (shouldReduceMotion || galerie) {
         cardScaleTarget.set(1);
         return;
       }
@@ -110,39 +152,53 @@ export function CaseGallery({ items }: CaseGalleryProps) {
       cardScaleTarget.set(1);
       lenis.destroy();
     };
-  }, [cardScaleTarget, shouldReduceMotion]);
+  }, [cardScaleTarget, shouldReduceMotion, galerie, desktop]);
 
   return (
     <section
       ref={wrapperRef}
-      aria-labelledby="selected-cases-title"
-      tabIndex={0}
-      className="
+      aria-labelledby={galerie ? "galerie-title" : "selected-cases-title"}
+      tabIndex={galerie && !desktop ? undefined : 0}
+      onKeyDown={galerie ? (event) => {
+        if (event.key === "Escape") setExpandedId(null);
+      } : undefined}
+      className={galerie
+        ? "min-h-0 px-(--page-gutter) pb-(--page-gutter) md:flex-1 md:overflow-x-auto md:overflow-y-hidden md:overscroll-x-contain md:px-0 [&::-webkit-scrollbar]:hidden"
+        : `
         h-(--case-gallery-height)
         overflow-x-auto overflow-y-hidden
         overscroll-x-contain
         px-(--page-gutter) pb-(--page-gutter)
         select-none scrollbar-none
         [&::-webkit-scrollbar]:hidden
-      "
+      `}
     >
-      <h1 id="selected-cases-title" className="sr-only">
+      {!galerie && <h1 id="selected-cases-title" className="sr-only">
         Selected case studies
-      </h1>
+      </h1>}
 
       <div
         ref={contentRef}
-        className="relative h-full min-w-full overflow-hidden"
+        className={galerie ? "relative md:h-full md:w-max md:min-w-full md:px-(--page-gutter)" : "relative h-full min-w-full overflow-hidden"}
       >
-        <div className="absolute bottom-0 left-0 flex">
+        <div className={galerie ? "md:flex md:h-full md:items-end" : "absolute bottom-0 left-0 flex"}>
           <div
             ref={sequenceRef}
-            className="
+            className={galerie ? "flex flex-col gap-(--case-gallery-gap) md:h-full md:shrink-0 md:flex-row md:items-end" : `
               flex shrink-0 gap-(--case-gallery-gap)
               pr-(--case-gallery-gap)
-            "
+            `}
           >
-            {items.map((caseStudy, index) => (
+            {items.map((caseStudy, index) => galerie ? (
+              <GalerieCard
+                key={caseStudy.id}
+                caseStudy={caseStudy}
+                expanded={expandedId === caseStudy.id}
+                interactive={desktop}
+                preload={index === 0}
+                onToggle={() => setExpandedId((current) => current === caseStudy.id ? null : caseStudy.id)}
+              />
+            ) : (
               <CaseCard
                 key={caseStudy.id}
                 caseStudy={caseStudy}
@@ -152,7 +208,7 @@ export function CaseGallery({ items }: CaseGalleryProps) {
             ))}
           </div>
 
-          <div
+          {!galerie && <div
             aria-hidden="true"
             className="
               flex shrink-0 gap-(--case-gallery-gap)
@@ -167,7 +223,7 @@ export function CaseGallery({ items }: CaseGalleryProps) {
                 duplicate
               />
             ))}
-          </div>
+          </div>}
         </div>
       </div>
     </section>
