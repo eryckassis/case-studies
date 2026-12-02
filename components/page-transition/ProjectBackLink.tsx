@@ -29,7 +29,7 @@ export function ProjectBackLink({ href, onClick, ...props }: ProjectBackLinkProp
     if (
       event.defaultPrevented ||
       isModifiedClick(event) ||
-      !pathname.startsWith("/work/") ||
+      (!pathname.startsWith("/work/") && pathname !== "/galerie") ||
       typeof href !== "string"
     ) {
       return;

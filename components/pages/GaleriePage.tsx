@@ -3,15 +3,40 @@ import { SiteHeader } from "@/components/header";
 import { PageTransition } from "@/components/page-transition";
 import { caseStudies } from "@/data/case-studies";
 
-const galerieItems = caseStudies.map((project) => ({
-  id: project.id,
-  title: project.title,
-  href: project.href,
-  image: {
-    src: "image" in project ? project.image.src : project.video.poster,
-    alt: project.title,
-  },
-}));
+const additionalImages = [
+  ["faus-01.jpeg", "Mike Faüs 01"],
+  ["faus-02.jpeg", "Mike Faüs 02"],
+  ["faus-03.jpeg", "Mike Faüs 03"],
+  ["faus-04.jpeg", "Mike Faüs 04"],
+  ["faus-05.jpeg", "Mike Faüs 05"],
+  ["faus-06.jpeg", "Mike Faüs 06"],
+  ["faus-07.jpeg", "Mike Faüs 07"],
+  ["faus-08.jpeg", "Mike Faüs 08"],
+  ["faus-09.jpeg", "Mike Faüs 09"],
+  ["faus-10.jpeg", "Mike Faüs 10"],
+  ["faus-11.jpeg", "Mike Faüs 11"],
+] as const;
+
+const galerieItems = [
+  ...caseStudies.map((project) => ({
+    id: project.id,
+    title: project.title,
+    href: project.href,
+    image: {
+      src: "image" in project ? project.image.src : project.video.poster,
+      alt: project.title,
+    },
+  })),
+  ...additionalImages.map(([file, title]) => ({
+    id: file,
+    title,
+    href: "/galerie",
+    image: {
+      src: `/images/cases/${file}`,
+      alt: title,
+    },
+  })),
+];
 
 export function GaleriePage() {
   return (
